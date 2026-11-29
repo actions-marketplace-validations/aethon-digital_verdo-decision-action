@@ -22,6 +22,10 @@ jobs:
       - run: npm run build
       # dist/ is what runners execute: it must match the source in the commit.
       - name: dist/ is up to date
-        run: git diff --exit-code -- dist/ || (echo "dist/ is stale: run npm run build and commit dist/." && exit 1)
+        run: |
+          if ! git diff --exit-code -- dist/; then
+            echo "dist/ is stale. Run npm run build and commit dist/."
+            exit 1
+          fi
       # Unit tests (mocked API) and the dry run of dist/index.js against a local mock server.
       - run: npm test
