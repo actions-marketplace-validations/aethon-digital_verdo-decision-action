@@ -1,0 +1,66 @@
+name: Verdo Decision
+description: Pause a workflow on a team decision. Opens a decision in Verdo, waits for people to decide it, and returns the outcome.
+author: Verdo
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  api-key:
+    description: A full-access Verdo API key (vdok_...). Pass it from a secret, for example secrets.VERDO_API_KEY.
+    required: true
+  title:
+    description: The question to decide, at most 140 characters. Required unless decision-id is set.
+    required: false
+  options:
+    description: The answers to choose between, one per line (2 to 10).
+    required: false
+  deadline:
+    description: When voting closes, as a duration (2h, 90m, 1d) or an ISO 8601 time. Verdo's default (48 hours) when empty.
+    required: false
+  channel:
+    description: A Slack channel ID (C0123456789) to post the vote card in. Optional.
+    required: false
+  mode:
+    description: "wait (default): poll until the decision is decided. create: open it and continue at once."
+    required: false
+    default: wait
+  timeout-minutes:
+    description: How long wait mode waits before failing the step. The decision stays open in Verdo.
+    required: false
+    default: "60"
+  poll-seconds:
+    description: Seconds between status checks in wait mode (at least 15).
+    required: false
+    default: "30"
+  decision-id:
+    description: Follow an existing decision instead of opening one.
+    required: false
+  comment-on:
+    description: "none (default), pr or issue: post the decision link, then the outcome, as a comment."
+    required: false
+    default: none
+  github-token:
+    description: Token for comment-on. The workflow's GITHUB_TOKEN by default.
+    required: false
+    default: ${{ github.token }}
+  api-url:
+    description: Verdo's address. Leave unset.
+    required: false
+    default: https://verdo.ink
+
+outputs:
+  decision-id:
+    description: The decision's ID.
+  url:
+    description: The decision's page in Verdo.
+  status:
+    description: The decision's status (active, decided, cancelled, ...).
+  outcome:
+    description: The winning option's text once decided; empty otherwise.
+  settled:
+    description: "\"true\" when the decision is decided, otherwise \"false\"."
+
+runs:
+  using: node24
+  main: dist/index.js

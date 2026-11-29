@@ -1,0 +1,27 @@
+# Live test for the first release (Alex): copy to .github/workflows/live-test.yml in a test
+# repository that has the VERDO_API_KEY secret, run it from the Actions tab, then vote in Verdo.
+name: verdo-live-test
+on:
+  workflow_dispatch:
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    steps:
+      - id: verdo
+        uses: aethon-digital/verdo-decision-action@v1
+        with:
+          api-key: ${{ secrets.VERDO_API_KEY }}
+          title: Live test of the Verdo Decision action. Pick one.
+          options: |
+            Pass
+            Fail
+          deadline: 1h
+          poll-seconds: 15
+          timeout-minutes: 20
+      - run: |
+          echo "decision-id: ${{ steps.verdo.outputs.decision-id }}"
+          echo "url:         ${{ steps.verdo.outputs.url }}"
+          echo "status:      ${{ steps.verdo.outputs.status }}"
+          echo "outcome:     ${{ steps.verdo.outputs.outcome }}"
+          echo "settled:     ${{ steps.verdo.outputs.settled }}"

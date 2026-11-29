@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      # dist/ is what runners execute: it must match the source in the commit.
+      - name: dist/ is up to date
+        run: git diff --exit-code -- dist/ || (echo "dist/ is stale: run npm run build and commit dist/." && exit 1)
+      # Unit tests (mocked API) and the dry run of dist/index.js against a local mock server.
+      - run: npm test

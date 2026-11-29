@@ -1,0 +1,2 @@
+node_modules/
+# dist/ is committed on purpose: GitHub runs dist/index.js straight from the tagged commit.
