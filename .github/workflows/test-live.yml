@@ -1,0 +1,21 @@
+name: Live test
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aethon-digital/verdo-decision-action@v1
+        id: decision
+        with:
+          api-key: ${{ secrets.VERDO_API_KEY }}
+          title: "CI live test: approve?"
+          options: |
+            Yes
+            No
+          deadline: 1h
+          mode: create
+      - run: |
+          echo "Decision ID: ${{ steps.decision.outputs.decision-id }}"
+          echo "URL: ${{ steps.decision.outputs.url }}"
+          echo "Status: ${{ steps.decision.outputs.status }}"
